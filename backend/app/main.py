@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import health
+from app.api.routes import health, projects, documents
 
 
 app = FastAPI(
@@ -20,11 +20,27 @@ app.add_middleware(
 )
 
 
-# Register API routes
+# Health routes
 app.include_router(
     health.router,
     prefix="/api",
     tags=["Health"]
+)
+
+
+# Project routes
+app.include_router(
+    projects.router,
+    prefix="/api/projects",
+    tags=["Projects"]
+)
+
+
+# Document routes
+app.include_router(
+    documents.router,
+    prefix="/api/documents",
+    tags=["Documents"]
 )
 
 
