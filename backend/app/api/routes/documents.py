@@ -1,12 +1,67 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    UploadFile,
+    File,
+    status
+)
+
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.schemas.document import DocumentResponse
+
 from app.services import document_service, user_service
 
 
 router = APIRouter()
+
+
+@router.post("/import")
+async def import_document(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db)
+):
+
+    user = user_service.get_local_user(db)
+
+    try:
+
+        content = await file.read()
+
+        document, created = document_service.import_document(
+            db=db,
+            user_id=user.id,
+            filename=file.filename or "",
+            content=content
+        )
+
+        response_data = DocumentResponse.model_validate(
+            document
+        ).model_dump(mode="json")
+
+        response_data["already_imported"] = not created
+
+        return JSONResponse(
+            content=response_data,
+            status_code=(
+                status.HTTP_201_CREATED
+                if created
+                else status.HTTP_200_OK
+            )
+        )
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    finally:
+        await file.close()
 
 
 @router.get("/", response_model=list[DocumentResponse])
