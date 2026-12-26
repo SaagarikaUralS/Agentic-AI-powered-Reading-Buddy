@@ -24,6 +24,11 @@ class Chapter(Base):
         nullable=False
     )
 
+    source_ref: Mapped[str | None] = mapped_column(
+        String(1000),
+        nullable=True
+    )
+
     start_location: Mapped[str | None] = mapped_column(
         String(500),
         nullable=True

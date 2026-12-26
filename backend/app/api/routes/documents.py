@@ -10,6 +10,9 @@ from fastapi import (
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
+from app.schemas.processing import ProcessingResponse
+from app.services.processing_service import process_document
+
 from app.db.session import get_db
 from app.schemas.document import DocumentResponse
 
@@ -63,6 +66,54 @@ async def import_document(
     finally:
         await file.close()
 
+@router.post(
+    "/{document_id}/process",
+    response_model=ProcessingResponse
+)
+def process_document_endpoint(
+    document_id: int,
+    db: Session = Depends(get_db)
+):
+
+    user = user_service.get_local_user(db)
+
+    document = document_service.get_document(
+        db=db,
+        document_id=document_id,
+        user_id=user.id
+    )
+
+    if not document:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found."
+        )
+
+    try:
+
+        result = process_document(
+            db=db,
+            document=document
+        )
+
+        return {
+            **result,
+            "status": "completed"
+        }
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=422,
+            detail=str(error)
+        )
+
+    except Exception:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Document processing failed."
+        )
 
 @router.get("/", response_model=list[DocumentResponse])
 def list_documents(

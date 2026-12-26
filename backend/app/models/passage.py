@@ -1,4 +1,12 @@
-from sqlalchemy import ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    JSON,
+    UniqueConstraint
+)
+
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -12,6 +20,12 @@ class Passage(Base):
     chapter_id: Mapped[int] = mapped_column(
         ForeignKey("chapters.id", ondelete="CASCADE"),
         nullable=False
+    )
+
+    stable_id: Mapped[str] = mapped_column(
+        String(64),
+        nullable=False,
+        unique=True
     )
 
     passage_index: Mapped[int] = mapped_column(
@@ -29,7 +43,12 @@ class Passage(Base):
     )
 
     epub_location: Mapped[str | None] = mapped_column(
-        String(500),
+        String(1000),
+        nullable=True
+    )
+
+    location_data: Mapped[dict | None] = mapped_column(
+        JSON,
         nullable=True
     )
 
