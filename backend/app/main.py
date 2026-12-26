@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import health, projects, documents, reading
+from app.api.routes import health, projects, documents, reading, progress
 
 
 app = FastAPI(
@@ -48,6 +48,13 @@ app.include_router(
     reading.router,
     prefix="/api",
     tags=["Reading"]
+)
+
+# Progress routes
+app.include_router(
+    progress.router, 
+    prefix="/api", 
+    tags=["Reading Progress"]
 )
 
 
